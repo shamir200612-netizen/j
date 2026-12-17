@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>荷急運輸 | 小型EC専用配送サービス</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:linear-gradient(180deg,#dbe7f7 0,#f4f6f9 320px);color:#1a2b4a;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+header{background:#fff;border-bottom:3px solid #0F2350}
+.hwrap{max-width:960px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-size:26px;font-weight:900;color:#0F2350;letter-spacing:.08em}.logo span{color:#0066CC}
+.logo small{display:block;font-size:11px;font-weight:600;color:#5b6f92;letter-spacing:.14em}
+nav{display:flex;gap:18px;font-size:14px;font-weight:700;flex-wrap:wrap}
+nav a{color:#0F2350;text-decoration:none;display:inline-flex;align-items:center;min-height:36px}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+.hero{background:linear-gradient(135deg,#0F2350 0%,#143a7a 55%,#0066CC 130%);color:#fff;border-radius:16px;padding:26px 22px;margin-bottom:16px;box-shadow:0 14px 34px rgba(15,35,80,.35);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero .k{font-size:12px;letter-spacing:.24em;color:#9db8dd;position:relative;z-index:1}
+.hero h1{margin:8px 0;font-size:34px;position:relative;z-index:1}
+.hero p{margin:0;line-height:1.9;color:#d7e3f5;font-size:14px;position:relative;z-index:1}
+#heroEta{margin-top:14px;font-weight:800;color:#ffd166}
+.heroBtns{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;position:relative;z-index:1}
+.heroBtns button{flex:1;min-width:140px;padding:14px;border-radius:12px;border:0;font-size:16px;font-weight:800;cursor:pointer}
+.heroBtns .a{background:#fff;color:#0F2350}.heroBtns .b{background:#0066CC;color:#fff}
+.okibai{display:inline-block;margin-top:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:800;color:#fff;position:relative;z-index:1}
+.tabs{display:flex}
+.tabs button{flex:1;padding:15px;border:1px solid #d7e0ee;border-bottom:0;background:#e8edf5;color:#5b6f92;font-size:17px;font-weight:800;cursor:pointer;border-radius:14px 14px 0 0}
+.tabs button.on{background:#fff;color:#0F2350;border-top:3px solid #0066CC}
+.card{background:#fff;border:1px solid #d7e0ee;border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 8px 24px rgba(15,35,80,.08)}
+h2{margin:0 0 14px;font-size:21px;color:#0F2350;display:flex;align-items:center;gap:8px}
+h2 svg{width:22px;height:22px;stroke:#0066CC;fill:none;stroke-width:1.8;flex:none}
+label{display:block;font-size:13px;font-weight:700;color:#33475f;margin-top:14px}
+input,select,textarea{width:100%;padding:14px;border:1px solid #c4d2e6;border-radius:10px;background:#fff;color:#1a2b4a;font-size:16px;margin-top:5px;font-family:inherit}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid #0066CC;border-color:#0066CC}
+input.err{border-color:#c0392b;background:#fdf2f2}
+.btn{display:block;width:100%;padding:16px;border:0;border-radius:12px;background:linear-gradient(180deg,#0a74d6,#005fb0);color:#fff;font-size:17px;font-weight:800;cursor:pointer;margin-top:18px;letter-spacing:.06em;box-shadow:0 6px 16px rgba(0,102,204,.35)}
+.btn:active{background:#0052a3}
+.btn2{padding:9px 14px;border:1px solid #c4d2e6;border-radius:10px;background:#fff;color:#0F2350;font-weight:700;cursor:pointer;min-height:40px}
+.btn2.ok{background:#e6f4ea}.btn2.ng{background:#fdecec}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ship{border:1px solid #d7e0ee;border-radius:14px;padding:16px;margin-top:12px;background:#fbfcfe;box-shadow:0 4px 14px rgba(15,35,80,.06)}
+.code{font-size:22px;font-weight:900;color:#0F2350;letter-spacing:.04em;word-break:break-all}
+.badge{display:inline-block;padding:2px 10px;border-radius:3px;background:#0F2350;color:#fff;font-size:12px;font-weight:700}
+.st{font-size:18px;font-weight:900;color:#0F2350;margin:8px 0}
+.eta{color:#b45309;font-weight:800;line-height:1.7}
+.small{font-size:12px;color:#5b6f92;line-height:1.8}
+.hidden{display:none!important}
+.steps{margin-top:12px;border-left:2px solid #d7e0ee;padding-left:18px}
+.step{position:relative;padding:8px 0;color:#8aa0c2;font-size:14px}
+.step::before{content:"";position:absolute;left:-25px;top:13px;width:12px;height:12px;border-radius:50%;background:#d7e0ee}
+.step.done{color:#33475f}.step.done::before{background:#0066CC}
+.step.now{color:#0F2350;font-weight:900}.step.now::before{background:#0066CC;box-shadow:0 0 0 4px #dbeafe}
+footer{background:#0F2350;color:#c9d6ec;margin-top:30px}
+.fwrap{max-width:960px;margin:0 auto;padding:28px 16px;font-size:13px;line-height:2}
+footer a{color:#fff;text-decoration:none;margin-right:18px}
+.req{color:#c0392b;font-weight:900}.opt{color:#8aa0c2;font-size:11px}
+fieldset{border:1px solid #e3eaf4;border-radius:12px;padding:4px 14px 16px;margin:16px 0 0}
+legend{font-weight:900;color:#0F2350;padding:0 6px;font-size:14px}
+#formErr{display:none;background:#fdecec;color:#8b1a1a;border-radius:10px;padding:12px;margin-top:14px;font-weight:700;font-size:14px}
+.feeBox{background:#eef4fc;border:1px solid #c9dcf5;border-radius:12px;padding:14px;margin-top:16px}
+#feeText{font-size:20px;margin:0}
+#etaText{margin:6px 0 0}
+.fixedFrom{background:#f2f6fc;border:1px dashed #9db8dd;border-radius:12px;padding:14px;margin-top:16px}
+.fixedFrom b{color:#0F2350}
+.labelBox{border:2px solid #0F2350;border-radius:14px;padding:18px;margin-top:14px;background:#fff;text-align:center}
+.labelBox .qr{display:flex;justify-content:center;margin:12px 0}
+.labelBox .qr img,.labelBox .qr canvas{width:180px;height:180px}
+.labelBox table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}
+.labelBox td{border-top:1px solid #d7e0ee;padding:9px 4px;vertical-align:top}
+.labelBox td:first-child{width:92px;font-weight:800;color:#0F2350}
+.tcBox{background:#fff7e8;border:1px solid #f0d9a8;border-radius:12px;padding:12px;margin-top:10px}
+@media(max-width:560px){.hero{padding:18px 16px}.hero h1{font-size:26px}.hero p{font-size:13px;line-height:1.7}nav{gap:12px;font-size:13px}.card{padding:16px}}
+</style></head><body>
+<header><div class="hwrap">
+<div class="logo">荷急<span>運輸</span><small>KAKYU TRANSPORT</small></div>
+<nav><a href="#custTabs" onclick="showCust('send')">法人・EC事業者向け</a><a href="#custTabs" onclick="showCust('track')">個人のお客様</a><a href="#support">お問い合わせ</a></nav>
+</div></header>
+<div class="wrap">
+
+<div class="hero" id="hero">
+<div class="k">小型EC専用配送サービス</div>
+<h1>最短・当日配達完了</h1>
+<p>大型中継拠点 根岸センター（神奈川県）を発送拠点とし、他社配送ネットワークとの協力による高速配達網でお届けいたします。関東内へのお届けは18:00までの発送で即日配達が可能です。デリバリーナウ（虎）の受託業者として、フードデリバリー配達にも対応しております。</p>
+<p id="heroEta"></p>
+<span class="okibai">置き配標準（再配達ゼロ）</span>
+<div class="heroBtns"><button class="a" onclick="showCust('track');document.getElementById('custTabs').scrollIntoView({behavior:'smooth'})">荷物を追跡する</button><button class="b" onclick="showCust('send');document.getElementById('custTabs').scrollIntoView({behavior:'smooth'})">発送を依頼する</button></div>
+</div>
+
+<div id="custTabs" class="tabs">
+<button id="tabSend" class="on" onclick="showCust('send')">発送依頼</button>
+<button id="tabTrack" onclick="showCust('track')">荷物追跡</button>
+</div>
+
+<div class="card" id="custSend">
+<h2><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>発送を依頼する（国内配達）</h2>
+<div class="tabs" style="margin-bottom:14px">
+<button id="shipPersonal" class="on" onclick="showShipKind('personal')">個人</button>
+<button id="shipBiz" onclick="showShipKind('biz')">業者</button></div>
+
+<div id="bizShip" class="hidden">
+<label>業者</label><select id="bizCompany"><option value="デリバリーナウ">デリバリーナウ</option><option value="日本格安EC">日本格安EC</option></select>
+<label>業者コード</label><input id="bizCode" inputmode="numeric" placeholder="コードを入力" autocomplete="off">
+<p class="eta" id="bizName"></p>
+<div id="bizForm">
+<div class="fixedFrom">発送元：<b>大型中継拠点 根岸センター（神奈川県）</b>のみ</div>
+<label>配送先（まとめ発送は1行に1件）</label><textarea id="bizTo" rows="4" placeholder="横浜市磯子区○○&#10;横浜市中区○○" oninput="bizEta()"></textarea>
+<p class="eta" id="bizEtaText"></p>
+<label>便の種類</label><select id="bizKind">
+<option value="takkyu">宅急便</option><option value="packet">パケット便</option><option value="mail">メール便</option></select>
+<button class="btn" onclick="createBizShip()">発送を完了する</button>
+<div id="bizResult"></div></div></div>
+
+<div id="personalShip">
+<div id="formErr"></div>
+<fieldset><legend>1. お客様情報</legend>
+<label>お名前 <span class="req">必須</span></label><input id="cName" placeholder="例：山田 太郎" autocomplete="name">
+<label>メールアドレス <span class="opt">任意</span></label><input id="cEmail" type="email" placeholder="example@mail.com" autocomplete="email" inputmode="email">
+</fieldset>
+<div class="fixedFrom">発送元：<b>大型中継拠点 根岸センター（神奈川県）</b>のみ<br><span class="small">発送はすべて根岸拠点から行います。置き配を標準とし、再配達ゼロを目指します。</span></div>
+<fieldset><legend>2. お届け先</legend>
+<label>郵便番号 <span class="opt">任意・数字7桁</span></label><input id="cToZip" placeholder="例：2310000" inputmode="numeric" maxlength="8" oninput="fmtZip(this)">
+<label>住所 <span class="req">必須</span></label><input id="cTo" placeholder="例：神奈川県横浜市中区○○" oninput="calcFee()">
+</fieldset>
+<fieldset><legend>3. 荷物</legend>
+<label>荷物の内容 <span class="req">必須</span></label><input id="cItem" placeholder="例：衣類、書籍など">
+<label>便の種類・サイズ</label><select id="cKind" onchange="calcFee()">
+<option value="mail">メール便</option><option value="packet">パケット便</option><option value="takkyu">宅急便（料金3倍）</option></select>
+</fieldset>
+<div class="feeBox"><p class="eta" id="feeText"></p><p class="eta" id="etaText"></p><p class="small" style="margin:4px 0 0">料金と配達時間予測は、お届け先住所と現在時刻から自動判定されます</p></div>
+<button class="btn" onclick="createShip()">発送を依頼する</button>
+<div id="cResult"></div>
+</div>
+</div>
+
+<div class="card hidden" id="custTrack">
+<h2><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>荷物を追跡する</h2>
+<label>追跡コード <span class="opt">1行に1件ずつ入力してください（国内NK／デリバリーナウDR／中国CN）</span></label>
+<textarea id="tCode" rows="3" placeholder="NK12345678&#10;DR87654321" autocomplete="off" autocapitalize="characters"></textarea>
+<div id="tHistory" class="row" style="margin-top:10px"></div>
+<button class="btn" onclick="trackShip()">追跡する</button>
+<p class="small">再配達ゼロのため、置き配を標準としています。</p>
+<p class="small" id="tAuto"></p>
+<div id="tResult"></div>
+</div>
+
+<div class="card" id="company"><h2>会社概要</h2>
+<p class="small" style="font-size:14px;line-height:2">
+会社名：荷急運輸（Kakyu Transport Co., Ltd.）<br>
+事業内容：国内配達／海外物流／フードデリバリー配達受託<br>
+提携：デリバリーナウ（虎）受託業者<br>
+発送拠点：大型中継拠点 根岸センター（神奈川県）のみ<br>
+中継拠点：根岸センター（関東）／千葉中継拠点ベース／埼玉EC拠点／大阪中継センター／九州拠点<br>
+配送網：他社配送ネットワークとの協力による高速配達網（中継拠点のない地域は他社配送網へ自動切替）<br>
+取扱便：メール便／パケット便／宅急便<br>
+受取方法：置き配標準（再配達ゼロ）</p></div>
+</div>
+
+<footer id="support"><div class="fwrap">
+<div><a href="#company">会社概要</a><a href="#support" onclick="return prep(event)">特定商取引法に基づく表記</a><a href="#support" onclick="return prep(event)">プライバシーポリシー</a><a href="#support" onclick="return prep(event)">標準宅配便運送約款</a></div><div id="prepMsg"></div>
+<div>カスタマーサポート窓口（受付時間 9:00〜18:00）</div>
+<div>© Kakyu Transport Co., Ltd.</div>
+</div></footer>
+<script>
+const STATUS={
+1:["荷物受付","確定","仕分け拠点での処理","発送","輸送中","配達店到着","配達中","配達完了"],
+2:["注文受理","確定","発送","輸送センター着","発送","お客様の国までのフライト待機","通関完了","フライト開始","お客様の国に到着","輸送中","集荷","配達中（物流混雑のため翌日配達の可能性があります）","配達失敗","配達中","配達済"],
+3:["注文確定","商品の確認","商品及び商品の集荷","配達中","ラストワンマイル配達","配達完了"]};
+const ETA3={1:[30,60],2:[20,50],3:[15,40],4:[5,25],5:[1,5]};
+const TYPE_NAME={1:"国内配達",2:"海外物流",3:"デリバリーナウ"};
+const FROM_BASE="大型中継拠点 根岸センター（神奈川県）";
+let ships=[];try{ships=JSON.parse(localStorage.getItem("kakyu_ships")||"[]")}catch(e){ships=[]}
+let gasUrl=localStorage.getItem("kakyu_gas")||"https://script.google.com/macros/s/AKfycbynOtOstuYb68BNlb88C7UxaEGEOvrfI9vNef6bQAy4RrmYa-eaUH4Osbs1PyLLcwJx/exec";
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function prep(e){e.preventDefault();$("prepMsg").textContent="このページは準備中です。お問い合わせはカスタマーサポート窓口（受付時間 9:00〜18:00）までお願いいたします。";return false}
+function fmtZip(el){const d=el.value.replace(/[^0-9]/g,"").slice(0,7);el.value=d.length>3?d.slice(0,3)+"-"+d.slice(3):d}
+function showCust(t){$("custSend").classList.toggle("hidden",t!=="send");$("custTrack").classList.toggle("hidden",t!=="track");
+ $("tabSend").classList.toggle("on",t==="send");$("tabTrack").classList.toggle("on",t==="track");}
+function showShipKind(k){
+ $("shipPersonal").classList.toggle("on",k==="personal");
+ $("shipBiz").classList.toggle("on",k==="biz");
+ $("bizShip").classList.toggle("hidden",k!=="biz");
+ $("personalShip").classList.toggle("hidden",k==="biz");}
+
+/* 配達網・拠点判定（住所と時刻による配達時間予測） */
+const KANTO=["茨城","栃木","群馬","埼玉","千葉","東京","神奈川","横浜","川崎","相模原","横須賀","藤沢","鎌倉","小田原","磯子","根岸","さいたま","船橋","柏","宇都宮","前橋","高崎","水戸"];
+const KYUSHU=["福岡","佐賀","長崎","熊本","大分","宮崎","鹿児島","九州","北九州","博多"];
+function hubFor(addr){
+ addr=String(addr||"");
+ if(/千葉|船橋|柏/.test(addr))return{name:"千葉中継拠点ベース",days:0,note:""};
+ if(addr.includes("大阪"))return{name:"大阪中継センター",days:1,note:""};
+ if(addr.includes("埼玉")||addr.includes("さいたま"))return{name:"埼玉EC拠点",days:0,note:""};
+ if(KANTO.some(p=>addr.includes(p)))return{name:"大型中継拠点 根岸センター（神奈川県）",days:0,note:""};
+ if(KYUSHU.some(p=>addr.includes(p)))return{name:"九州拠点",days:2,note:""};
+ return{name:"中継拠点なし（他社配送網）",days:3,note:"中継拠点がないため、追跡更新が遅れる場合があります。他社配送網に自動で切り替わり、配達日数が増加します。"};}
+function etaFor(addr,baseDate){
+ const hub=hubFor(addr);
+ const base=baseDate?new Date(baseDate):new Date();
+ const valid=!isNaN(base)?base:new Date();
+ let days=hub.days;
+ if(days===0&&(valid.getHours()+valid.getMinutes()/60)>=18)days=1;
+ const d=new Date(valid.getFullYear(),valid.getMonth(),valid.getDate()+days);
+ const label=days===0?"本日中":days===1?"明日":(d.getMonth()+1)+"月"+d.getDate()+"日";
+ return{hub:hub,days:days,label:label,
+  text:"配達予定："+label+"（"+hub.name+"経由）"+(days===0?" 関東内・18:00までの発送で即日配達":"")+(hub.note?" "+hub.note:"")};}
+/* 追跡表示の拠点：item欄の【配達時間変更依頼：ベース変更：<ベース名>】の最新記録を最優先し、
+   なければ base、それも空のときだけ住所から自動判定（GAS再デプロイなしで管理側のベース変更を反映） */
+function baseFromShip(s){
+ const item=String((s&&s.item)||"");
+ let found="",m;
+ const re=/【配達時間変更依頼[：:]ベース変更[：:]([^】]*)】/g;
+ while((m=re.exec(item))!==null){const v=m[1].trim();if(v)found=v;}
+ if(found)return found;
+ return String((s&&s.base)||"").trim();}
+function etaForShip(s){
+ const eta=etaFor(s&&s.to,s&&s.created);
+ const base=baseFromShip(s);
+ if(!base)return eta;
+ return{hub:{name:base,days:eta.hub.days,note:""},days:eta.days,label:eta.label,
+  text:"配達予定："+eta.label+"（"+base+"経由）"};}
+function codePrefix(type,bizName){
+ if(bizName&&bizName.includes("デリバリーナウ"))return "DR";
+ if(+type===3)return "DR";
+ if(+type===2)return "CN";
+ return "NK";}
+function makeCode(type,bizName){return codePrefix(type,bizName)+Math.floor(10000000+Math.random()*90000000)}
+
+function etaText(s){
+ if(+s.type!==3)return "";
+ if(+s.status===6)return "配達完了 "+(s.doneAt||"");
+ const r=ETA3[s.status];if(!r)return "";
+ const f=m=>{const d=new Date(Date.now()+m*60000);return d.getHours()+":"+String(d.getMinutes()).padStart(2,"0")};
+ return "配達予測 "+r[0]+"〜"+r[1]+"分（"+f(r[0])+"〜"+f(r[1])+" までの配達予定）";}
+function saveLocal(){try{localStorage.setItem("kakyu_ships",JSON.stringify(ships))}catch(e){}}
+async function gasCall(payload){
+ if(!gasUrl)return null;
+ const r=await fetch(gasUrl,{method:"POST",body:JSON.stringify(payload)});
+ return r.json();}
+
+function calcFee(){
+ const to=$("cTo").value;
+ let base;
+ if(to.includes("磯子区"))base=200;
+ else if(/神奈川|横浜|川崎|相模原|横須賀|藤沢|鎌倉|小田原|根岸/.test(to))base=300;
+ else if(KANTO.some(p=>to.includes(p)))base=400;
+ else base=500;
+ const fee=$("cKind").value==="takkyu"?base*3:base;
+ $("feeText").textContent=to.trim()?"料金：¥"+fee.toLocaleString()+(base===200?"（横浜市磯子区内 一律）":""):"料金：お届け先住所の入力後に表示します";
+ $("etaText").textContent=to.trim()?etaFor(to).text:"お届け先住所を入力すると配達予定を表示します";
+ return fee;}
+function bizEta(){
+ const tos=$("bizTo").value.split("\n").map(x=>x.trim()).filter(Boolean);
+ $("bizEtaText").textContent=tos.length?tos.map(t=>t+" → "+etaFor(t).text).join(" ／ "):"";}
+
+async function createBizShip(){
+ const name=$("bizCompany").value;
+ const bizCode=$("bizCode").value.trim();
+ const tos=$("bizTo").value.split("\n").map(x=>x.trim()).filter(Boolean);
+ if(!bizCode){$("bizName").textContent="業者コードを入力してください";$("bizCode").focus();return}
+ if(!tos.length){$("bizResult").innerHTML='<p class="eta">配送先を入力してください</p>';$("bizTo").focus();return}
+ const kind=$("bizKind").selectedOptions[0].text;
+ const codes=[];
+ for(const to of tos){
+  const s={code:makeCode(1,name),type:1,status:1,
+   name:name,email:"",from:FROM_BASE,to:to,item:kind+"（業者発送）",
+   created:new Date().toISOString(),updated:new Date().toISOString(),doneAt:"",etaDate:""};
+  ships.unshift(s);codes.push(s.code);
+  try{await gasCall({action:"create",ship:s,bizCode:bizCode,bizName:name})}catch(e){}}
+ saveLocal();
+ $("bizResult").innerHTML='<p>'+codes.length+'件の発送を受け付けました（発送元：'+esc(FROM_BASE)+'）。追跡コード<br><span class="code">'+codes.map(esc).join("<br>")+'</span></p>'
+  +'<button class="btn2" onclick="goTrack()">追跡画面で確認する</button>';
+ $("tCode").value=codes.join("\n");}
+function goTrack(){showCust("track");$("custTabs").scrollIntoView({behavior:"smooth"});trackShip();}
+
+/* 個人発送＋伝票QR発行（PDF保存） */
+let lastLabel=null;
+async function createShip(){
+ const v=id=>$(id).value.trim();
+ const need=[["cName","お名前"],["cTo","お届け先住所"],["cItem","荷物の内容"]];
+ need.forEach(([id])=>$(id).classList.toggle("err",!v(id)));
+ const bad=need.find(([id])=>!v(id));
+ const err=$("formErr");
+ if(bad){err.style.display="block";err.textContent="「"+bad[1]+"」を入力してください。";
+  $(bad[0]).focus();$(bad[0]).scrollIntoView({behavior:"smooth",block:"center"});return}
+ err.style.display="none";
+ const to=(v("cToZip")?"〒"+v("cToZip")+" ":"")+v("cTo");
+ const s={code:makeCode(1,""),type:1,status:1,
+  name:v("cName"),email:v("cEmail"),from:FROM_BASE,to:to,
+  item:v("cItem")+"（"+$("cKind").selectedOptions[0].text+" ¥"+calcFee()+"）",
+  created:new Date().toISOString(),updated:new Date().toISOString(),doneAt:"",etaDate:""};
+ ships.unshift(s);saveLocal();
+ try{localStorage.setItem("kakyu_sender",JSON.stringify({name:v("cName"),email:v("cEmail")}))}catch(e){}
+ try{await gasCall({action:"create",ship:s})}catch(e){}
+ lastLabel=s;
+ $("cResult").innerHTML='<p>受付しました。伝票QRコードを発行しました。</p>'
+  +'<div class="labelBox"><div style="font-weight:900;color:#0F2350;font-size:18px">荷急運輸 送り状</div>'
+  +'<div class="code">'+esc(s.code)+'</div><div class="qr" id="labelQr"></div>'
+  +'<table><tr><td>発送元</td><td>'+esc(s.from)+'</td></tr>'
+  +'<tr><td>お届け先</td><td>'+esc(s.to)+'</td></tr>'
+  +'<tr><td>荷物</td><td>'+esc(s.item)+'</td></tr>'
+  +'<tr><td>配達予定</td><td>'+esc(etaFor(s.to,s.created).text)+'</td></tr>'
+  +'<tr><td>受取方法</td><td>置き配標準（再配達ゼロ）</td></tr></table></div>'
+  +'<div class="row" style="margin-top:12px">'
+  +'<button class="btn2 ok" onclick="saveLabelPdf()">伝票をPDF保存</button>'
+  +'<button class="btn2" onclick="copyCode(this)">追跡コードをコピー</button>'
+  +'<button class="btn2" onclick="goTrack()">追跡画面で確認する</button></div>'
+  +'<p class="small" id="pdfMsg"></p>';
+ $("tCode").value=s.code;
+ drawQr($("labelQr"),s.code);
+ $("cResult").scrollIntoView({behavior:"smooth",block:"center"});}
+function copyCode(btn){
+ if(lastLabel&&navigator.clipboard)navigator.clipboard.writeText(lastLabel.code);
+ btn.textContent="コピーしました";}
+function drawQr(el,text){
+ el.innerHTML="";
+ if(window.QRCode){new QRCode(el,{text:text,width:180,height:180,correctLevel:QRCode.CorrectLevel.M});}
+ else el.innerHTML='<span class="code">'+esc(text)+'</span>';}
+function qrImageSrc(){
+ const box=$("labelQr");if(!box)return "";
+ const img=box.querySelector("img");
+ if(img&&img.src&&img.src.indexOf("data:")===0)return img.src;
+ const cv=box.querySelector("canvas");
+ return cv?cv.toDataURL("image/png"):"";}
+async function saveLabelPdf(){
+ const s=lastLabel;if(!s)return;
+ const msg=$("pdfMsg");msg.textContent="PDFを作成しています…";
+ try{
+  const W=1240,H=1754,cv=document.createElement("canvas");cv.width=W;cv.height=H;
+  const g=cv.getContext("2d");
+  g.fillStyle="#fff";g.fillRect(0,0,W,H);
+  g.strokeStyle="#0F2350";g.lineWidth=8;g.strokeRect(60,60,W-120,H-120);
+  g.fillStyle="#0F2350";g.font="900 72px sans-serif";g.fillText("荷急運輸 送り状",110,190);
+  g.font="900 84px sans-serif";g.fillText(s.code,110,320);
+  const src=qrImageSrc();
+  if(src){await new Promise(res=>{const im=new Image();im.onload=()=>{g.drawImage(im,110,380,520,520);res()};im.onerror=res;im.src=src;});}
+  const rows=[["発送元",s.from],["お届け先",s.to],["荷物",s.item],["配達予定",etaFor(s.to,s.created).text],["受取方法","置き配標準（再配達ゼロ）"]];
+  let y=1030;
+  rows.forEach(r=>{
+   g.strokeStyle="#d7e0ee";g.lineWidth=2;g.beginPath();g.moveTo(110,y-52);g.lineTo(W-110,y-52);g.stroke();
+   g.fillStyle="#0F2350";g.font="800 40px sans-serif";g.fillText(r[0],110,y);
+   g.fillStyle="#1a2b4a";g.font="40px sans-serif";
+   let line="",ly=y;
+   for(const ch of String(r[1])){
+    if(g.measureText(line+ch).width>W-430){g.fillText(line,380,ly);ly+=52;line=ch;}
+    else line+=ch;}
+   g.fillText(line,380,ly);y=ly+92;});
+  const blob=pdfFromJpeg(cv.toDataURL("image/jpeg",0.92),W,H);
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="kakyu-label-"+s.code+".pdf";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  msg.textContent="PDFを保存しました（kakyu-label-"+s.code+".pdf）";
+ }catch(e){msg.textContent="PDFを作成できませんでした。伝票画面をスクリーンショットしてください。";}}
+function pdfFromJpeg(dataUrl,w,h){
+ const bin=atob(dataUrl.split(",")[1]);const bytes=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+ const pw=595,ph=842;
+ const content="q "+pw+" 0 0 "+ph+" 0 0 cm /Im0 Do Q";
+ const objs=[
+  "<< /Type /Catalog /Pages 2 0 R >>",
+  "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+  "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+pw+" "+ph+"] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>",
+  null,
+  "<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream"];
+ const enc=new TextEncoder();let parts=[],offsets=[],len=0;
+ const push=x=>{const b=typeof x==="string"?enc.encode(x):x;parts.push(b);len+=b.length;};
+ push("%PDF-1.4\n");
+ objs.forEach((o,i)=>{
+  offsets.push(len);push((i+1)+" 0 obj\n");
+  if(i===3){
+   push("<< /Type /XObject /Subtype /Image /Width "+w+" /Height "+h+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+bytes.length+" >>\nstream\n");
+   push(bytes);push("\nendstream");
+  }else push(o);
+  push("\nendobj\n");});
+ const xref=len;
+ let tail="xref\n0 6\n0000000000 65535 f \n";
+ offsets.forEach(o=>{tail+=String(o).padStart(10,"0")+" 00000 n \n";});
+ tail+="trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+ push(tail);
+ return new Blob(parts,{type:"application/pdf"});}
+
+function findShip(code){return ships.find(s=>s.code===code.trim().toUpperCase())}
+function heroEtaText(){
+ const now=new Date();const h=now.getHours()+now.getMinutes()/60;
+ $("heroEta").textContent=h<18?"今発送すると：関東内なら本日中にお届けできます（18:00まで即日配達）":"今発送すると：関東内でも翌日のお届けになります（即日配達は18:00まで）";}
+function renderHistory(){
+ let hist=[];try{hist=JSON.parse(localStorage.getItem("kakyu_hist")||"[]")}catch(e){}
+ hist=hist.filter(c=>/^[A-Za-z0-9-]{1,32}$/.test(c)).slice(0,3);
+ $("tHistory").innerHTML=hist.length?'<span class="small">直近の追跡：</span>'+hist.map(c=>
+  '<button class="btn2" data-hist="'+esc(c)+'">'+esc(c)+'</button>').join("")
+  +'<button class="btn2 ng" onclick="clearHistory()">履歴を削除</button>':"";
+ $("tHistory").querySelectorAll("[data-hist]").forEach(b=>b.onclick=()=>{$("tCode").value=b.dataset.hist;trackShip();});}
+function clearHistory(){try{localStorage.removeItem("kakyu_hist")}catch(e){}renderHistory();}
+
+function toggleTimeChange(idx){
+ const box=$("tc-"+idx);
+ if(box)box.classList.toggle("hidden");}
+async function requestTimeChange(code,idx){
+ const sel=$("tcs-"+idx);const msg=$("tcm-"+idx);
+ if(!sel||!msg)return;
+ const t=sel.value;
+ msg.textContent="変更依頼を送信しています…";
+ try{await gasCall({action:"timeChange",code:code,request:t});}catch(e){}
+ msg.textContent="配達時間の変更依頼を受け付けました："+t+"（置き配標準のため、不在でもお届けできます）";}
+
+let autoTimer=null,autoCodes=[];
+function startAuto(codes){
+ autoCodes=codes;
+ if(autoTimer)clearInterval(autoTimer);
+ const tick=async()=>{
+  if(document.hidden)return;
+  for(const code of autoCodes){
+   if(gasUrl){try{const r=await fetch(gasUrl+"?action=get&code="+encodeURIComponent(code));
+    const j=await r.json();if(j.ok&&j.ship){
+     const i=ships.findIndex(s=>s.code===code);
+     if(i>=0)ships[i]=j.ship;else ships.unshift(j.ship);}}catch(e){}}}
+  saveLocal();renderTrack(autoCodes);
+  const d=new Date();
+  $("tAuto").textContent="5秒ごとに自動更新中（最終更新 "+d.getHours()+":"+String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0")+"）";};
+ autoTimer=setInterval(tick,5000);
+ $("tAuto").textContent="5秒ごとに自動更新中";}
+function shipCard(s,idx){
+ const list=STATUS[s.type]||STATUS[1];
+ const status=Math.min(Math.max(+s.status||1,1),list.length);
+ const hub=etaForShip(s);
+ const centers=["荷急運輸 受付窓口","大型中継拠点 根岸センター","大型中継拠点 根岸センター","大型中継拠点 根岸センター","輸送ネットワーク（"+hub.hub.name+"経由）",hub.hub.name,hub.hub.name,"お届け先（置き配）"];
+ return '<div class="ship"><span class="badge">'+esc(TYPE_NAME[s.type]||"国内配達")+'</span> <span class="code">'+esc(s.code)+'</span>'
+  +'<div class="st">いま：'+status+". "+esc(list[status-1]||"")+'</div>'
+  +'<div class="eta">輸送ベース：'+esc(hub.hub.name)+'</div>'
+  +(etaText(s)?'<div class="eta">'+esc(etaText(s))+'</div>':"")
+  +(+s.type!==3?'<div class="eta">'+esc(hub.text)+'</div>':"")
+  +(+s.type===2&&s.etaDate?'<div class="eta">配達予定日：'+esc(s.etaDate)+'</div>':"")
+  +'<div class="small">'+esc(s.item)+" ／ "+esc(s.from)+" → "+esc(s.to)+'<br>置き配標準（再配達ゼロ）</div>'
+  +'<div class="row" style="margin-top:10px"><button class="btn2" data-tc="'+idx+'">配達時間の変更を依頼</button></div>'
+  +'<div class="tcBox hidden" id="tc-'+idx+'"><label>希望する配達時間</label>'
+  +'<select id="tcs-'+idx+'"><option>明日 午前中</option><option>明日 12:00〜14:00</option><option>明日 14:00〜16:00</option><option>明日 16:00〜18:00</option><option>明日 18:00〜20:00</option><option>翌々日 午前中</option></select>'
+  +'<button class="btn2 ok" style="margin-top:10px" data-tcr="'+idx+'" data-code="'+esc(s.code)+'">変更を依頼する</button>'
+  +'<p class="small" id="tcm-'+idx+'"></p></div>'
+  +'<div class="steps">'+list.slice(0,status).map((x,i)=>{
+   const tm=i===0?s.created:(i+1===status?s.updated:"");
+   const ts=tm?new Date(tm):null;
+   const tstr=ts&&!isNaN(ts)?' <span class="small">'+(ts.getMonth()+1)+"/"+ts.getDate()+" "+ts.getHours()+":"+String(ts.getMinutes()).padStart(2,"0")+'</span>':"";
+   return '<div class="step '+(i+1<status?"done":"now")+'">'+esc(x)+tstr+'<br><span class="small">'+esc(centers[i]||"輸送ネットワーク")+'</span></div>'}).join("")+'</div></div>';}
+function renderTrack(codes){
+ if(document.querySelector(".tcBox:not(.hidden)"))return;
+ $("tResult").innerHTML=codes.map((code,idx)=>{
+  const s=findShip(code);
+  return s?shipCard(s,idx):'<div class="ship"><span class="code">'+esc(code)+'</span><p>見つかりませんでした。</p></div>';}).join("");}
+async function trackShip(){
+ if(!$("tCode").value.trim()){$("tResult").innerHTML='<div class="ship"><p>追跡コードを入力してください。</p></div>';$("tCode").focus();return}
+ $("tResult").innerHTML='<div class="ship" style="text-align:center;padding:28px"><div class="st">追跡番号取得中…</div><div class="small">荷物の情報を取得しています</div></div>';
+ await new Promise(r=>setTimeout(r,2000));
+ const codes=$("tCode").value.toUpperCase().split(/[\s,、]+/).filter(Boolean);
+ let hist=[];try{hist=JSON.parse(localStorage.getItem("kakyu_hist")||"[]")}catch(e){}
+ codes.forEach(c=>{hist=[c,...hist.filter(x=>x!==c)]});
+ try{localStorage.setItem("kakyu_hist",JSON.stringify(hist.slice(0,10)))}catch(e){}
+ renderHistory();
+ for(const code of codes){
+  /* ローカル保存分があっても必ずGASの最新を取得する（管理側のベース変更記録を反映するため） */
+  if(gasUrl){
+   try{const r=await fetch(gasUrl+"?action=get&code="+encodeURIComponent(code));
+    const j=await r.json();if(j.ok&&j.ship){
+     const i=ships.findIndex(s=>s.code===code);
+     if(i>=0)ships[i]=j.ship;else ships.unshift(j.ship);
+     saveLocal();}}catch(e){}}}
+ renderTrack(codes);startAuto(codes);}
+
+$("tResult").addEventListener("click",e=>{
+ const t=e.target.closest("[data-tc]");if(t){toggleTimeChange(t.dataset.tc);return}
+ const r=e.target.closest("[data-tcr]");if(r)requestTimeChange(r.dataset.code,r.dataset.tcr);});
+
+try{const sv=JSON.parse(localStorage.getItem("kakyu_sender")||"null");
+ if(sv){$("cName").value=sv.name||"";$("cEmail").value=sv.email||""}}catch(e){}
+calcFee();renderHistory();heroEtaText();
+setInterval(heroEtaText,60000);
+</script>
+</body></html>
