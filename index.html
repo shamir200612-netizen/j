@@ -398,10 +398,12 @@ function historyAt(s,stage,name){
 const h=Array.isArray(s.history)?s.history:[];
 const hit=h.find(x=>+x.stage===stage)||h.find(x=>x.name===name);
 if(hit&&hit.at)return hit.at;
-if(stage===1)return s.created||"";
-const cur=stageOf(s);
-if(stage===cur)return s.updated||"";
-return "";
+const cur=+s.type===2?Math.min(Math.max(+s.status||1,1),15):stageOf(s);
+const t0=Date.parse(s.created),t1=Date.parse(s.doneAt||s.updated);
+if(isNaN(t0))return stage===cur?(s.updated||""):"";
+if(isNaN(t1)||t1<t0)return s.created||"";
+const frac=cur<=1?0:(stage-1)/(cur-1);
+return new Date(t0+(t1-t0)*frac).toISOString();
 }
 function specialHistoryHtml(s){
 const h=Array.isArray(s.history)?s.history.filter(x=>+x.stage>=90):[];
@@ -448,7 +450,7 @@ const st=Math.min(Math.max(+s.status||1,1),15);
 plain=done?"配達完了（置き配）しました。お受け取りください。":
 st===14?"日本国内で配達中です。最終配達は横浜通運が自社一貫で行います。":
 "CN便は輸送中です。いまは「"+CN_STAGES[st-1]+"」の工程です。";
-const hist=CN_STAGES.slice(0,st).slice(-3);
+const hist=CN_STAGES.slice(0,st);
 const start=st-hist.length;
 stepsHtml='<div class="steps">'+hist.map((x,i)=>{
 const n=start+i+1;
@@ -458,7 +460,7 @@ return '<div class="step '+(n<st?"done":"now")+'"><span>'+n+". "+esc(x)+'</span>
 }else{
 const stage=stageOf(s);
 plain=isRedeliveryDone(s)?"再配達が完了しました（置き配）。お受け取りください。":plainOf(s);
-const hist=stageNamesOf(s).slice(0,stage).slice(-3);
+const hist=stageNamesOf(s).slice(0,stage);
 const start=stage-hist.length;
 stepsHtml='<div class="steps">'+hist.map((x,i)=>{
 const n=start+i+1;
