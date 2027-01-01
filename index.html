@@ -60,6 +60,18 @@ input.err,textarea.err{border-color:var(--red);background:var(--red-bg)}
 .priceBox{background:var(--yellow-bg);border:2px solid var(--yellow-d);border-radius:12px;padding:14px;text-align:center}
 .priceBox:last-child{background:var(--blue-bg);border-color:var(--blue)}
 .priceBox .amt{font-size:24px;font-weight:800}
+.supChat{border:1.5px solid var(--line);border-radius:14px;background:#f7fbff;padding:14px;max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.supBubble{max-width:86%;padding:10px 13px;border-radius:16px;font-size:14.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+.supBubble.bot{align-self:flex-start;background:#fff;border:1.5px solid var(--line);border-bottom-left-radius:4px}
+.supBubble.me{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:4px}
+.supBubble b{font-weight:800}
+.supChips{display:flex;flex-wrap:wrap;gap:8px;align-self:flex-start}
+.supChips button{border:1.5px solid var(--blue);background:#fff;color:var(--blue-d);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13.5px;cursor:pointer}
+.supChips button:active{background:var(--blue-bg)}
+.supInputRow{display:flex;gap:8px;margin-top:10px}
+.supInputRow input{flex:1;margin:0}
+.supInputRow button{flex:0 0 auto;border:0;border-radius:12px;background:var(--yellow);color:var(--ink);font-weight:800;padding:0 20px;cursor:pointer}
+.supTyping{align-self:flex-start;color:var(--sub);font-size:13px}
 .supCats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 .supCats button{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;color:var(--ink)}
 .supCats button b{display:block;font-size:14px}
@@ -226,31 +238,13 @@ section[id]{scroll-margin-top:118px}
 <section class="card" id="support">
 <span class="eyebrow">3　困ったとき</span>
 <h2><svg viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="2" y="13" width="4" height="7" rx="2"/><rect x="18" y="13" width="4" height="7" rx="2"/><path d="M20 20a3 3 0 0 1-3 2h-3"/></svg>AIサポート・お問い合わせ</h2>
-<p class="small">追跡コードとカテゴリを選ぶだけです。状況を確認して短くご案内します。</p>
-<label for="supCode">追跡コード<span class="req">必須</span><span class="opt">NK／DR／CN／NB</span></label>
-<input id="supCode" placeholder="例：NK12345678" autocomplete="off" autocapitalize="characters">
-<label>ご相談カテゴリ</label>
-<div class="supCats" id="supCats">
-<button type="button" data-cat="status" class="on"><b>配達状況の確認</b><span>いまどの工程にあるかを確認します</span></button>
-<button type="button" data-cat="where"><b>荷物の現在地</b><span>現在のお荷物の所在地をご案内します</span></button>
-<button type="button" data-cat="late"><b>配達遅延</b><span>遅延の確認と優先確認を手配します</span></button>
-<button type="button" data-cat="notarrived"><b>予定日に未着</b><span>予定日を過ぎたお荷物を調査します</span></button>
-<button type="button" data-cat="important"><b>重要化</b><span>重要荷物として扱うよう依頼します</span></button>
-<button type="button" data-cat="return"><b>返送依頼</b><span>発送元への返送を依頼します</span></button>
-<button type="button" data-cat="address"><b>住所間違い</b><span>お届け先住所の訂正を依頼します</span></button>
-<button type="button" data-cat="redelivery"><b>再配達申込</b><span>持ち戻り荷物の再配達を申し込みます</span></button>
+<p class="small">チャットでそのまま聞いてください。追跡コードがあれば、状況を確認して答えます。</p>
+<div class="supChat" id="supChat" aria-live="polite"></div>
+<div class="supInputRow">
+<input id="supText" placeholder="例：NK12345678 いつ届く？" autocomplete="off" enterkeyhint="send">
+<button type="button" id="supSend">送信</button>
 </div>
-<div class="hidden" id="supExtra-address">
-<label for="supNewAddr">正しいお届け先住所<span class="req">必須</span></label>
-<input id="supNewAddr" placeholder="例：神奈川県横浜市中区○○ 1-2-3">
-</div>
-<label for="supNote">補足<span class="opt">任意</span></label>
-<textarea id="supNote" rows="2" placeholder="ご希望・詳しい状況があればご記入ください"></textarea>
-<label for="supEmail">返信先メール<span class="opt">任意・返信希望時</span></label>
-<input id="supEmail" type="email" placeholder="you@example.com" autocomplete="email" inputmode="email">
-<button class="btn" id="supSubmit" style="margin-top:14px" onclick="submitSupport()">配達状況を確認する</button>
 <p class="small">ご依頼は記録され、担当へ届きます。受付 9:00〜18:00</p>
-<div id="supResult" aria-live="polite"></div>
 </section>
 
 <section class="card" id="account">
@@ -307,7 +301,7 @@ const pref=s.prefecture||prefectureOf(s.to)||"配達先の県",city=s.city||city
 const head=["発送受付","集荷準備","集荷済","配達先住所確認（"+pref+"）","集荷倉庫から搬出"];
 return totalStagesOf(s)===11?head.concat(["配達センターに到着（Kanagawa）","配送ドライバーによる集荷","配送地域に出発（"+city+"）","配送中","ラストワンマイル配送","配送完了　置き配"])
 :head.concat(["輸送準備","輸送中","配達センターに到着（"+pref+"）","配達ドライバーによる集荷","配達地域到着（"+city+"）","配達中","ラストワンマイル配送","配送完了"]);}
-function plainOf(s){if(s.plain)return s.plain;if(+s.type===3)return DR_PLAIN[stageOf(s)-1];
+function plainOf(s){if(+s.type===3)return DR_PLAIN[stageOf(s)-1];
 const pref=s.prefecture||prefectureOf(s.to)||"お届け先の県",city=s.city||cityOf(s.to)||"お届け先の地域";
 const head=["発送を受け付けました。","集荷の準備をしています。","集荷が完了しました。","配達先住所を確認しています（"+pref+"）。","集荷倉庫から搬出しました。"];
 const tail=totalStagesOf(s)===11?["配達センターに到着しました（Kanagawa）。","配送ドライバーが集荷しました。","配送地域へ出発しました（"+city+"）。","配送中です。お届け先の方面を回っています。","ラストワンマイル配送に入りました。まもなく置き配にてお届けします。","配送完了（置き配）しました。お受け取りください。"]
@@ -324,13 +318,12 @@ var sendUnlockedFlag=false;
 function goSection(id){if(id==="send"&&!sendUnlockedFlag)return;const el=$(id);if(el)el.scrollIntoView({behavior:"smooth"});}
 function fmtZip(el){const d=el.value.replace(/[^0-9]/g,"").slice(0,7);el.value=d.length>3?d.slice(0,3)+"-"+d.slice(3):d;}
 
-/* 新11/13段階。旧GAS(v2=5段階・旧8段階)の応答も読み替える。 */
+/* 国内statusは11/13段階の番号そのまま。旧5段階への読み替えはしない(status=3は集荷済)。 */
 function stageOf(s){const st=Math.max(1,+s.status||1),total=totalStagesOf(s);
 if(+s.type===2)return Math.min(st,15);
 if(+s.type===3)return (+s.stageVersion>=2)?Math.min(st,5):[1,1,1,3,4,5][Math.min(st,6)-1];
-if(+s.stageVersion===3)return Math.min(st,total);
-if(+s.stageVersion===2)return (total===11?[3,6,9,10,11]:[3,7,11,12,13])[Math.min(st,5)-1];
-return (total===11?[1,2,3,5,6,8,9,11]:[1,2,3,5,7,10,11,13])[Math.min(st,8)-1];}
+if(s.doneAt&&st<total)return total;
+return Math.min(st,total);}
 function lastMileStageOf(s){return totalStagesOf(s)-1;}
 function phaseOf(s){const st=stageOf(s);if(st>=totalStagesOf(s))return 5;
 if(st>=lastMileStageOf(s))return 4;
@@ -580,7 +573,7 @@ fail("登録できませんでした。追跡コードとメールアドレス�
 }
 $("tResult").addEventListener("click",e=>{
 const sp=e.target.closest("[data-sup]");
-if(sp){$("supCode").value=sp.dataset.sup;goSection("support");return;}
+if(sp){goSection("support");supStart(sp.dataset.sup);return;}
 const op=e.target.closest("[data-redel-open]");
 if(op){const w=$("redelWrap"+op.dataset.redelOpen);if(w)w.classList.remove("hidden");op.classList.add("hidden");return;}
 const rd=e.target.closest("[data-redel]");
@@ -668,92 +661,161 @@ bizBusy=false;btn.disabled=false;btn.textContent="発送を受け付ける";
 }
 }
 
-/* ===== AIサポート ===== */
-let supCat="status";
-const SUP_LABEL={status:"配達状況の確認",where:"荷物の現在地",late:"配達遅延",notarrived:"予定日に未着",important:"重要化",return:"返送依頼",address:"住所間違い",redelivery:"再配達申込"};
-const SUP_SUBMIT={status:"配達状況を確認する",where:"現在地を確認する",late:"遅延確認を依頼する",notarrived:"調査を依頼する",important:"重要化を依頼する",return:"返送を依頼する",address:"住所訂正を依頼する",redelivery:"再配達を申し込む"};
-const SUP_REQUEST={late:1,notarrived:1,important:1,return:1,address:1,redelivery:1};
-$("supCats").addEventListener("click",e=>{
-const b=e.target.closest("[data-cat]");if(!b)return;
-supCat=b.dataset.cat;
-$("supCats").querySelectorAll("[data-cat]").forEach(x=>x.classList.toggle("on",x.dataset.cat===supCat));
-$("supExtra-address").classList.toggle("hidden",supCat!=="address"&&supCat!=="redelivery");
-$("supSubmit").textContent=SUP_SUBMIT[supCat];
+/* ===== AIサポート（会話形式） ===== */
+const SUP_LABEL={status:"配達状況の確認",where:"荷物の現在地",late:"配達遅延",notarrived:"予定日に未着",important:"重要化",return:"返送依頼",address:"住所間違い",redelivery:"再配達申込",fee:"料金の確認",howto:"発送方法の確認"};
+let supState={code:"",cat:"",awaiting:"",address:"",busy:false,started:false};
+function supScroll(){const c=$("supChat");c.scrollTop=c.scrollHeight;}
+function supAdd(text,who){
+const d=document.createElement("div");d.className="supBubble "+(who||"bot");
+d.innerHTML=esc(text).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+$("supChat").appendChild(d);supScroll();return d;
+}
+function supChips(items){
+const row=document.createElement("div");row.className="supChips";
+items.forEach(label=>{
+const b=document.createElement("button");b.type="button";b.textContent=label;
+b.onclick=()=>{row.remove();supHandle(label);};
+row.appendChild(b);
 });
+$("supChat").appendChild(row);supScroll();
+}
+function supTyping(on){
+let t=$("supTyping");
+if(on&&!t){t=document.createElement("div");t.id="supTyping";t.className="supTyping";t.textContent="確認しています…";$("supChat").appendChild(t);supScroll();}
+if(!on&&t)t.remove();
+}
 function supClean(v,max){return String(v||"").replace(/[\r\n]+/g," ").replace(/\s+/g," ").trim().slice(0,max||160);}
-let supBusy=false;
-async function submitSupport(){
-if(supBusy)return;
-const code=$("supCode").value.trim().toUpperCase();
-const out=$("supResult");
-if(!/^(NK|DR|CN|NB)\d{8}$/.test(code)){
-out.innerHTML='<div class="supMsg">追跡コード（NK／DR／CN／NB＋8桁数字）を入力してください。</div>';
-$("supCode").focus();return;
+function supDetectCat(text){
+if(/再配達/.test(text))return"redelivery";
+if(/住所|宛先|間違|まちが/.test(text))return"address";
+if(/返送|戻して|返して/.test(text))return"return";
+if(/重要|急ぎ|優先/.test(text))return"important";
+if(/届かない|未着|来ない|こない/.test(text))return"notarrived";
+if(/遅れ|遅い|まだ|いつ/.test(text))return"late";
+if(/どこ|現在地|場所/.test(text))return"where";
+if(/料金|いくら|値段|送料/.test(text))return"fee";
+if(/発送|送りたい|送り方|出し方/.test(text))return"howto";
+return"status";
 }
-if((supCat==="address"||supCat==="redelivery")&&!$("supNewAddr").value.trim()){
-out.innerHTML='<div class="supMsg">正しいお届け先住所を入力してください。</div>';
-$("supNewAddr").focus();return;
-}
-supBusy=true;
-const btn=$("supSubmit");btn.disabled=true;btn.textContent="確認中…";
-try{
+async function supLookup(code){
 let s=findShip(code);
 try{const fresh=await gasGet(code);if(fresh){s=fresh;
 const i=ships.findIndex(x=>x.code===code);
 if(i>=0)ships[i]=fresh;else ships.unshift(fresh);saveLocal();}}catch(e){}
-if(!s){
-out.innerHTML='<div class="supMsg">お荷物番号 '+esc(code)+' は見つかりませんでした。コードをご確認のうえ、もう一度お試しください。</div>';
-return;
+return s;
 }
+function supAnswer(s){
 const special=specialOf(s),done=isDone(s),etaDate=etaKeyOf(s);
 const stageText=s.statusName||stageNamesOf(s)[stageOf(s)-1];
-const plain=special==="address_unknown"?"住所不明のため持ち戻り、保管しています。再配達のお申し込み後1〜48時間以内にお届けします。"
-:special==="returned"?"返送が完了しています。"
-:done?(isRedeliveryDone(s)?"再配達が完了しています（置き配）。":"配送完了（置き配）しています。")
-:(+s.type===2?"いまは「"+stageText+"」の工程です。":plainOf(s));
-let recorded="";
-if(SUP_REQUEST[supCat]&&!done){
-const detail=(supCat==="address"||supCat==="redelivery")?"正しい住所："+supClean($("supNewAddr").value,120):supClean($("supNote").value,160);
-const record="サポート依頼："+SUP_LABEL[supCat]+(detail?"／"+detail:"");
+if(special==="address_unknown")return"**住所不明のため持ち戻り**、保管しています。\n正しいお届け先住所を教えてもらえれば、再配達を申し込みます。申込後1〜48時間以内にお届けします（時間指定はできません）。";
+if(special==="returned")return"**返送が完了**しています。";
+if(done)return isRedeliveryDone(s)?"**再配達が完了**しています（置き配）。お受け取りください。":"**配送完了（置き配）**しています。お受け取りください。";
+let head;
+if(+s.type===2)head="いまは**「"+stageText+"」**の工程です。";
+else head=plainOf(s).replace(/^(.+?)。/,"**$1。**");
+let lines=[head,"お荷物番号："+s.code+"（"+(TYPE_NAME[s.type]||"国内配達")+"）","現在の状況："+stageText];
+if(s.to)lines.push("お届け先："+s.to);
+if(etaDate)lines.push("配達予定日："+fmtDateKey(etaDate));
+const pred=predictedText(s);if(pred)lines.push(pred);
+return lines.join("\n");
+}
+async function supRecord(cat,code,detail,email){
+const record="サポート依頼："+SUP_LABEL[cat]+(detail?"／"+detail:"");
 try{
-if(supCat==="redelivery"){
-await gasPost({action:"redelivery",code:code,address:supClean($("supNewAddr").value,120),email:$("supEmail").value.trim(),note:supClean($("supNote").value,120)});
+if(cat==="redelivery"){
+await gasPost({action:"redelivery",code:code,address:supState.address,email:email||"",note:supClean(detail,120)});
 }else{
-await gasPost({action:"inquiry",code:code,category:SUP_LABEL[supCat],message:record,email:$("supEmail").value.trim()});
+await gasPost({action:"inquiry",code:code,category:SUP_LABEL[cat],message:record,email:email||""});
 }
-recorded="ご依頼を受け付け、担当へ記録しました。";
+return true;
 }catch(e){
-try{await gasPost({action:"timeChange",code:code,request:record});
-recorded="ご依頼を受け付け、担当へ記録しました。";}
-catch(e2){recorded="ご依頼の記録に失敗しました。お手数ですが、もう一度お試しください。";}
+try{await gasPost({action:"timeChange",code:code,request:record});return true;}catch(e2){return false;}
 }
 }
+function supNextChips(s){
+if(s&&specialOf(s)==="address_unknown"){supChips(["再配達を申し込む","別の荷物を確認"]);return;}
+if(s&&isDone(s)){supChips(["別の荷物を確認","解決しました"]);return;}
+supChips(["いつ届く？","遅れている","住所を直したい","再配達を申し込む","解決しました"]);
+}
+async function supRun(cat,code,detail){
+supTyping(true);
+const s=await supLookup(code);
+supTyping(false);
+if(!s){
+supAdd("お荷物番号 "+code+" は見つかりませんでした。コードをもう一度確認して送ってください。");
+supState.awaiting="code";return;
+}
+const done=isDone(s),special=specialOf(s),etaDate=etaKeyOf(s);
 const overdue=!done&&!special&&etaDate&&etaDate<todayKey();
-const lead=supCat==="late"||supCat==="notarrived"
-?(overdue?"申し訳ありません。配達が遅れております。優先して確認いたします。":"現在、配達予定日を過ぎてはおりません。引き続きお届けに向けて進めております。")
-:plain;
-out.innerHTML='<div class="supMsg"><div class="plain" style="margin-top:0">'+esc(lead)+"</div>"
-+"<table>"
-+"<tr><td>お荷物番号</td><td>"+esc(s.code)+"（"+esc(TYPE_NAME[s.type]||"国内配達")+"）</td></tr>"
-+"<tr><td>お届け先</td><td>"+esc(s.to||"")+"</td></tr>"
-+"<tr><td>現在の状況</td><td>"+esc(special==="address_unknown"?"住所不明のため持ち戻り":special==="returned"?"返送成功":stageText)+"</td></tr>"
-+(etaDate?"<tr><td>配達予定日</td><td>"+esc(fmtDateKey(etaDate))+"</td></tr>":"")
-+(!done&&!special?"<tr><td>配達予想</td><td>"+esc(predictedText(s).replace(/^配達予想日時：|^配達予想：/,""))+"</td></tr>":"")
-+"</table>"
-+(recorded?"<p>"+esc(recorded)+"</p>":"")
-+'<div class="row"><button class="btn2" data-next="status">配達状況をもう一度確認</button>'
-+'<button class="btn2" data-next="late">遅れている場合の相談</button>'
-+'<button class="btn2" data-next="done">解決しました</button></div></div>';
-out.querySelectorAll("[data-next]").forEach(b=>b.onclick=()=>{
-if(b.dataset.next==="done"){out.innerHTML='<div class="supMsg">ありがとうございました。またのご利用をお待ちしております。</div>';return;}
-const target=$("supCats").querySelector('[data-cat="'+b.dataset.next+'"]');
-if(target)target.click();
-submitSupport();
-});
-}finally{
-supBusy=false;btn.disabled=false;btn.textContent=SUP_SUBMIT[supCat];
+if(cat==="late"||cat==="notarrived"){
+supAdd(overdue?"申し訳ありません。配達予定日を過ぎています。優先して確認するよう担当へ記録します。":"現在は配達予定日を過ぎていません。引き続きお届けに向けて進めています。");
 }
+supAdd(supAnswer(s));
+const needRecord=["late","notarrived","important","return"].includes(cat)&&!done;
+if(needRecord){
+const ok=await supRecord(cat,code,detail,"");
+supAdd(ok?"ご依頼を受け付け、担当へ記録しました。":"ご依頼の記録に失敗しました。もう一度送ってみてください。");
 }
+supNextChips(s);
+}
+async function supHandle(raw){
+const text=String(raw||"").trim();if(!text||supState.busy)return;
+supAdd(text,"me");
+if(text==="解決しました"){supAdd("ありがとうございました。また困ったら声をかけてください。");return;}
+if(text==="別の荷物を確認"){supState.code="";supState.awaiting="code";supAdd("追跡コードを送ってください（例：NK12345678）。");return;}
+supState.busy=true;
+try{
+const codeMatch=text.toUpperCase().match(/(NK|DR|CN|NB)\d{8}/);
+if(codeMatch)supState.code=codeMatch[0];
+if(supState.awaiting==="address"){
+supState.address=supClean(text,120);supState.awaiting="email";
+supAdd("ありがとうございます。受付メールを送る場合はメールアドレスを送ってください。不要なら「なし」と送ってください。");
+return;
+}
+if(supState.awaiting==="email"){
+const email=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(text)?text:"";
+supState.awaiting="";
+supTyping(true);
+const ok=await supRecord(supState.cat||"redelivery",supState.code,"正しい住所："+supState.address,email);
+supTyping(false);
+supAdd(ok?(supState.cat==="address"?"住所訂正のご依頼を受け付け、担当へ記録しました。":"再配達を受け付けました。申込後1〜48時間以内に置き配でお届けします（時間指定はできません）。"):"記録に失敗しました。もう一度お試しください。");
+supChips(["配達状況を確認","解決しました"]);
+return;
+}
+const cat=supDetectCat(text);supState.cat=cat;
+if(cat==="fee"){
+supAdd("料金は**神奈川県内200円／県外350円**です。メール便は20円引きで、配達は少し遅くなります（国内のみ）。");
+supChips(["配達状況を確認","発送方法を教えて"]);return;
+}
+if(cat==="howto"){
+supAdd("発送は**営業所発送のみ**で、個人発送は受け付けていません。業者・EC発送とデリバリーナウの配送が対象です。");
+supChips(["料金を教えて","配達状況を確認"]);return;
+}
+if(!supState.code){
+supState.awaiting="code";
+supAdd("確認しますね。追跡コードを送ってください（例：NK12345678）。");
+return;
+}
+supState.awaiting="";
+if(cat==="address"||cat==="redelivery"){
+supState.awaiting="address";
+supAdd(cat==="address"?"正しいお届け先住所を送ってください。":"再配達ですね。正しいお届け先住所を送ってください。");
+return;
+}
+await supRun(cat,supState.code,supClean(text,160));
+}finally{supState.busy=false;}
+}
+function supStart(code){
+if(!supState.started){
+supState.started=true;
+supAdd("こんにちは、横浜通運AIサポートです。\n荷物の状況・遅れ・住所の訂正・再配達など、そのまま聞いてください。");
+supChips(["配達状況を確認","いつ届く？","料金を教えて","再配達を申し込む"]);
+}
+if(code){supState.code=code;supHandle(code+" 配達状況を確認");}
+}
+$("supSend").addEventListener("click",()=>{const v=$("supText").value;$("supText").value="";supHandle(v);});
+$("supText").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("supSend").click();}});
+supStart("");
 
 /* ===== 3本線メニュー：コード5533で発送を表示（通常は非表示・保存しない） ===== */
 
