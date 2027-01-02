@@ -147,6 +147,11 @@ section[id]{scroll-margin-top:118px}
 .redelBox .btn{width:100%;margin-top:12px}
 .step .when{color:var(--sub);font-size:13px;white-space:nowrap}
 .menuClose{float:right;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font-weight:700}
+.mapBox{position:relative;height:220px;border-radius:14px;overflow:hidden;border:1px solid #b9d6e8;margin:10px 0;background:#e8f2f8}
+.mapBox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.mapRed{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:3px solid rgba(220,0,0,.85);background:rgba(255,0,0,.28);border-radius:50%;pointer-events:none}
+.mapPin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:12px;height:12px;border-radius:50%;background:#d00;border:2px solid #fff;pointer-events:none}
+.mapLabel{position:absolute;left:8px;top:8px;background:rgba(255,255,255,.92);color:#b00000;font-weight:700;font-size:13px;padding:4px 10px;border-radius:999px;pointer-events:none}
 </style></head>
 <body>
 <header><div class="hwrap">
@@ -443,6 +448,32 @@ return '<div class="redelBox"><h3>再配達のお申し込み</h3>'
 +'<button class="btn" data-redel="'+idx+'" data-code="'+esc(s.code)+'">再配達を申し込む</button>'
 +'<div id="rdResult'+idx+'" aria-live="polite"></div></div>';
 }
+const PREF_COORD={"北海道":[43.06,141.35],"青森県":[40.82,140.74],"岩手県":[39.70,141.15],"宮城県":[38.27,140.87],"秋田県":[39.72,140.10],"山形県":[38.24,140.36],"福島県":[37.75,140.47],"茨城県":[36.34,140.45],"栃木県":[36.57,139.88],"群馬県":[36.39,139.06],"埼玉県":[35.86,139.65],"千葉県":[35.61,140.12],"東京都":[35.69,139.69],"神奈川県":[35.45,139.64],"新潟県":[37.90,139.06],"富山県":[36.70,137.21],"石川県":[36.59,136.63],"福井県":[36.07,136.22],"山梨県":[35.66,138.57],"長野県":[36.65,138.18],"岐阜県":[35.39,136.72],"静岡県":[34.98,138.38],"愛知県":[35.18,136.91],"三重県":[34.73,136.51],"滋賀県":[35.00,135.87],"京都府":[35.02,135.76],"大阪府":[34.69,135.50],"兵庫県":[34.69,135.18],"奈良県":[34.69,135.83],"和歌山県":[34.23,135.17],"鳥取県":[35.50,134.24],"島根県":[35.47,133.05],"岡山県":[34.66,133.93],"広島県":[34.40,132.46],"山口県":[34.19,131.47],"徳島県":[34.07,134.56],"香川県":[34.34,134.04],"愛媛県":[33.84,132.77],"高知県":[33.56,133.53],"福岡県":[33.61,130.42],"佐賀県":[33.25,130.30],"長崎県":[32.75,129.87],"熊本県":[32.79,130.74],"大分県":[33.24,131.61],"宮崎県":[31.91,131.42],"鹿児島県":[31.56,130.56],"沖縄県":[26.21,127.68]};
+function mapHtml(s){
+if(+s.type===2)return "";
+const pref=s.prefecture||prefectureOf(s.to),city=s.city||cityOf(s.to);
+const c=PREF_COORD[pref]||[35.69,139.69];
+const st=stageOf(s),tot=totalStagesOf(s);
+const size=isDone(s)?44:st>=tot-1?64:st>=8?104:st>=6?144:184;
+const span=isDone(s)?0.02:st>=tot-1?0.04:st>=8?0.08:st>=6?0.16:0.35;
+const bbox=(c[1]-span)+","+(c[0]-span*0.7)+","+(c[1]+span)+","+(c[0]+span*0.7);
+const label=isDone(s)?"配達完了地点の目安":st>=8?"荷物は赤い範囲にあります（目安）":"荷物の現在地の目安（赤い範囲）";
+return '<div class="mapBox" data-map="'+esc(pref+city)+'" data-span="'+span+'">'
++'<iframe loading="lazy" title="荷物の現在地マップ" src="https://www.openstreetmap.org/export/embed.html?bbox='+bbox+'&layer=mapnik"></iframe>'
++'<div class="mapRed" style="width:'+size+'px;height:'+size+'px"></div><div class="mapPin"></div>'
++'<div class="mapLabel">'+label+'</div></div>';
+}
+function initMaps(){
+document.querySelectorAll("[data-map]").forEach(el=>{
+const q=el.dataset.map,span=+el.dataset.span||0.1;if(!q||el.dataset.done)return;el.dataset.done="1";
+fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(q))
+.then(r=>r.json()).then(j=>{if(!j||!j[0])return;
+const lat=+j[0].lat,lon=+j[0].lon;
+const bbox=(lon-span)+","+(lat-span*0.7)+","+(lon+span)+","+(lat+span*0.7);
+const f=el.querySelector("iframe");if(f)f.src="https://www.openstreetmap.org/export/embed.html?bbox="+bbox+"&layer=mapnik";
+}).catch(()=>{});
+});
+}
 function shipCard(s,idx){
 const special=specialOf(s);
 const specialLabel=special==="address_unknown"?"住所不明のため持ち戻り":special==="returned"?"返送成功":"";
@@ -489,6 +520,7 @@ return '<div class="ship"><span class="badge">'+esc(TYPE_NAME[s.type]||"国内�
 +(overdue?'<div class="alertBox warn">配達が遅れております。申し訳ありません。優先して確認いたします。</div>':"")
 +etaLines
 +'<div class="small">'+(cleanItem(s)?esc(cleanItem(s))+" ／ ":"")+"お届け先："+esc(s.to||"")+"<br>置き配のみ（手渡しは行いません）</div>"
++mapHtml(s)
 +stepsHtml
 +'<div class="row" style="margin-top:10px"><button class="btn2" data-sup="'+esc(s.code)+'">この荷物についてAIサポートに相談</button></div>'
 +redeliveryHtml(s,idx)
@@ -502,6 +534,7 @@ if(!/^(NK|DR|CN|NB)\d{8}$/.test(code))return '<div class="ship"><span class="cod
 const s=findShip(code);
 return s?shipCard(s,idx):'<div class="ship"><span class="code">'+esc(code)+'</span><p>見つかりませんでした。コードをご確認ください。</p></div>';
 }).join("");
+initMaps();
 }
 function renderHistory(){
 let hist=[];try{hist=JSON.parse(localStorage.getItem("yokohama_hist")||"[]")}catch(e){}
