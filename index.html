@@ -372,6 +372,10 @@ if(isDone(s)||specialOf(s))return "";
 const stage=+s.type===2?0:phaseOf(s);
 if(stage===4)return "配達予想："+(+s.type===3?"最大10分以内":"約1時間以内")+"に置き配完了の見込みです";
 const key=etaKeyOf(s);
+const etaT=Date.parse(s.etaAt);
+if(!isNaN(etaT)){const d=new Date(etaT);
+const day=key===todayKey()?"今日":fmtDateKey(key);
+return "配達予想："+day+" "+d.getHours()+":"+String(d.getMinutes()).padStart(2,"0")+"ごろに置き配完了の見込みです";}
 const label=key===todayKey()?"本日中":fmtDateKey(key);
 return "配達予想日時："+label;
 }
@@ -694,7 +698,8 @@ if(/住所|宛先|間違|まちが/.test(text))return"address";
 if(/返送|戻して|返して/.test(text))return"return";
 if(/重要|急ぎ|優先/.test(text))return"important";
 if(/届かない|未着|来ない|こない/.test(text))return"notarrived";
-if(/遅れ|遅い|まだ|いつ/.test(text))return"late";
+if(/いつ|何時|何日/.test(text))return"when";
+if(/遅れ|遅い|まだ/.test(text))return"late";
 if(/どこ|現在地|場所/.test(text))return"where";
 if(/料金|いくら|値段|送料/.test(text))return"fee";
 if(/発送|送りたい|送り方|出し方/.test(text))return"howto";
@@ -707,7 +712,7 @@ const i=ships.findIndex(x=>x.code===code);
 if(i>=0)ships[i]=fresh;else ships.unshift(fresh);saveLocal();}}catch(e){}
 return s;
 }
-function supAnswer(s){
+function supAnswer(s,cat){
 const special=specialOf(s),done=isDone(s),etaDate=etaKeyOf(s);
 const stageText=s.statusName||stageNamesOf(s)[stageOf(s)-1];
 if(special==="address_unknown")return"**住所不明のため持ち戻り**、保管しています。\n正しいお届け先住所を教えてもらえれば、再配達を申し込みます。申込後1〜48時間以内にお届けします（時間指定はできません）。";
@@ -716,7 +721,22 @@ if(done)return isRedeliveryDone(s)?"**再配達が完了**しています（置�
 let head;
 if(+s.type===2)head="いまは**「"+stageText+"」**の工程です。";
 else head=plainOf(s).replace(/^(.+?)。/,"**$1。**");
-let lines=[head,"お荷物番号："+s.code+"（"+(TYPE_NAME[s.type]||"国内配達")+"）","現在の状況："+stageText];
+let lines=[];
+if(cat==="when"||cat==="late"){
+const key=etaKeyOf(s),etaT=Date.parse(s.etaAt);
+const day=key===todayKey()?"**今日中**":key?"**"+fmtDateKey(key)+"**":"";
+let when=day?day+"にお届け予定です。":"お届け予定を確認しています。";
+if(!isNaN(etaT)){const d=new Date(etaT);
+when+="置き配完了の目安は"+(key===todayKey()?"今日":fmtDateKey(key))+" "+d.getHours()+":"+String(d.getMinutes()).padStart(2,"0")+"ごろです。";}
+lines.push(when);
+const st=stageOf(s),tot=totalStagesOf(s);
+lines.push("いまは"+tot+"工程中"+st+"工程目「"+stageText+"」です。");
+const names=stageNamesOf(s);
+if(s.nextStageAt&&st<tot)lines.push("次の工程「"+names[st]+"」には"+fmtWhen(s.nextStageAt)+"ごろ入る予定です。");
+if(s.lastMileAt&&st<tot-1)lines.push("ラストワンマイル配送は"+fmtWhen(s.lastMileAt)+"ごろの予定です。");
+lines.push("時刻は目安で前後します。時間の指定はできません。");
+}
+lines.push(head,"お荷物番号："+s.code+"（"+(TYPE_NAME[s.type]||"国内配達")+"）","現在の状況："+stageText);
 if(s.to)lines.push("お届け先："+s.to);
 if(etaDate)lines.push("配達予定日："+fmtDateKey(etaDate));
 const pred=predictedText(s);if(pred)lines.push(pred);
@@ -751,9 +771,9 @@ supState.awaiting="code";return;
 const done=isDone(s),special=specialOf(s),etaDate=etaKeyOf(s);
 const overdue=!done&&!special&&etaDate&&etaDate<todayKey();
 if(cat==="late"||cat==="notarrived"){
-supAdd(overdue?"申し訳ありません。配達予定日を過ぎています。優先して確認するよう担当へ記録します。":"現在は配達予定日を過ぎていません。引き続きお届けに向けて進めています。");
+supAdd(overdue?"申し訳ありません。配達予定日を過ぎています。優先して確認するよう担当へ記録します。":"配達予定日はまだ過ぎていません。具体的な見込みをお伝えします。");
 }
-supAdd(supAnswer(s));
+supAdd(supAnswer(s,cat));
 const needRecord=["late","notarrived","important","return"].includes(cat)&&!done;
 if(needRecord){
 const ok=await supRecord(cat,code,detail,"");
