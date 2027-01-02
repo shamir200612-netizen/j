@@ -669,13 +669,18 @@ bizBusy=false;btn.disabled=false;btn.textContent="発送を受け付ける";
 }
 
 /* ===== AIサポート（会話形式） ===== */
-const SUP_LABEL={status:"配達状況の確認",where:"荷物の現在地",late:"配達遅延",notarrived:"予定日に未着",important:"重要化",return:"返送依頼",address:"住所間違い",redelivery:"再配達申込",fee:"料金の確認",howto:"発送方法の確認"};
-let supState={code:"",cat:"",awaiting:"",address:"",busy:false,started:false};
+const SUP_LABEL={status:"配達状況の確認",where:"荷物の現在地",late:"配達遅延",notarrived:"予定日に未着",important:"重要化",return:"返送依頼",address:"住所間違い",redelivery:"再配達申込",fee:"料金の確認",howto:"発送方法の確認",when:"配達日時の確認",why:"遅延理由の確認",remaining:"残り時間の確認",place:"置き配場所",contact:"連絡方法",driver:"配達員の確認",thanks:"お礼"};
+let supState={code:"",cat:"",lastCat:"",awaiting:"",address:"",busy:false,started:false};
 function supScroll(){const c=$("supChat");c.scrollTop=c.scrollHeight;}
 function supAdd(text,who){
 const d=document.createElement("div");d.className="supBubble "+(who||"bot");
-d.innerHTML=esc(text).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
-$("supChat").appendChild(d);supScroll();return d;
+$("supChat").appendChild(d);
+const render=v=>{d.innerHTML=esc(v).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");supScroll();};
+if(who==="me"||text.length<40){render(text);return d;}
+let i=0;const step=Math.max(2,Math.round(text.length/60));
+const timer=setInterval(()=>{i+=step;render(text.slice(0,i));
+if(i>=text.length){clearInterval(timer);render(text);}},18);
+return d;
 }
 function supChips(items){
 const row=document.createElement("div");row.className="supChips";
@@ -693,16 +698,23 @@ if(!on&&t)t.remove();
 }
 function supClean(v,max){return String(v||"").replace(/[\r\n]+/g," ").replace(/\s+/g," ").trim().slice(0,max||160);}
 function supDetectCat(text){
-if(/再配達/.test(text))return"redelivery";
-if(/住所|宛先|間違|まちが/.test(text))return"address";
-if(/返送|戻して|返して/.test(text))return"return";
-if(/重要|急ぎ|優先/.test(text))return"important";
-if(/届かない|未着|来ない|こない/.test(text))return"notarrived";
-if(/いつ|何時|何日/.test(text))return"when";
-if(/遅れ|遅い|まだ/.test(text))return"late";
-if(/どこ|現在地|場所/.test(text))return"where";
-if(/料金|いくら|値段|送料/.test(text))return"fee";
-if(/発送|送りたい|送り方|出し方/.test(text))return"howto";
+const t=String(text||"").replace(/\s/g,"");
+if(/ありがと|助かった|解決|おっけー|ok|了解/i.test(t))return"thanks";
+if(/再配達|もう一度配達|再送/.test(t))return"redelivery";
+if(/置き配場所|置く場所|玄関|宅配ボックス|郵便受け|メーター/.test(t)&&/変え|変更|指定|希望|して/.test(t))return"place";
+if(/住所|宛先|間違|まちが|引っ越/.test(t))return"address";
+if(/返送|戻して|返して|キャンセル|取り消/.test(t))return"return";
+if(/重要|急ぎ|優先|早くして|急いで/.test(t))return"important";
+if(/届かない|未着|来ない|こない|ないんだけど|見当たらない|盗/.test(t))return"notarrived";
+if(/なんで|なぜ|理由|どうして/.test(t))return"why";
+if(/あと何|あとどれ|残り|何時間後/.test(t))return"remaining";
+if(/いつ|何時|何日|今日中|明日/.test(t))return"when";
+if(/遅れ|遅い|まだ|進んでない|止まって/.test(t))return"late";
+if(/誰|配達員|ドライバー/.test(t))return"driver";
+if(/どこ|現在地|場所|いま何/.test(t))return"where";
+if(/電話|連絡|問い合わせ先|メール/.test(t))return"contact";
+if(/料金|いくら|値段|送料|費用/.test(t))return"fee";
+if(/発送|送りたい|送り方|出し方|荷物送/.test(t))return"howto";
 return"status";
 }
 async function supLookup(code){
@@ -712,34 +724,51 @@ const i=ships.findIndex(x=>x.code===code);
 if(i>=0)ships[i]=fresh;else ships.unshift(fresh);saveLocal();}}catch(e){}
 return s;
 }
+function supWhenText(s){
+const key=etaKeyOf(s),etaT=Date.parse(s.etaAt);
+let t=key===todayKey()?"**今日中**にお届け予定です。":key?"**"+fmtDateKey(key)+"**にお届け予定です。":"お届け予定を確認しています。";
+if(!isNaN(etaT)){const d=new Date(etaT);
+t+="置き配完了の目安は"+(key===todayKey()?"今日":fmtDateKey(key))+" "+d.getHours()+":"+String(d.getMinutes()).padStart(2,"0")+"ごろです。";}
+return t;
+}
+function supProgressText(s,stageText){
+const st=stageOf(s),tot=totalStagesOf(s),names=stageNamesOf(s);
+let lines=["いまは"+tot+"工程中"+st+"工程目「"+stageText+"」です。"];
+const hist=Array.isArray(s.history)?s.history.filter(x=>+x.stage===st)[0]:null;
+if(hist&&hist.at)lines.push("この工程に入ったのは"+fmtWhen(hist.at)+"です。");
+if(s.nextStageAt&&st<tot)lines.push("次の工程「"+names[st]+"」には"+fmtWhen(s.nextStageAt)+"ごろ入る予定です。");
+if(s.lastMileAt&&st<tot-1)lines.push("ラストワンマイル配送は"+fmtWhen(s.lastMileAt)+"ごろの予定です。");
+return lines;
+}
 function supAnswer(s,cat){
 const special=specialOf(s),done=isDone(s),etaDate=etaKeyOf(s);
 const stageText=s.statusName||stageNamesOf(s)[stageOf(s)-1];
-if(special==="address_unknown")return"**住所不明のため持ち戻り**、保管しています。\n正しいお届け先住所を教えてもらえれば、再配達を申し込みます。申込後1〜48時間以内にお届けします（時間指定はできません）。";
-if(special==="returned")return"**返送が完了**しています。";
-if(done)return isRedeliveryDone(s)?"**再配達が完了**しています（置き配）。お受け取りください。":"**配送完了（置き配）**しています。お受け取りください。";
+if(special==="address_unknown")return"**住所不明のため持ち戻り**、保管しています。\n正しいお届け先住所を教えてもらえれば、再配達を申し込みます。申込後1〜48時間以内に置き配でお届けします（時間指定はできません）。\n下の「再配達を申し込む」から住所を送ってください。";
+if(special==="returned")return"**返送が完了**しています。お荷物は発送元へ戻っています。";
+if(done){const at=s.doneAt?fmtWhen(s.doneAt):"";
+return (isRedeliveryDone(s)?"**再配達が完了**しています（置き配）。":"**配送完了（置き配）**しています。")+(at?"完了時刻は"+at+"です。":"")+"\n玄関まわり・宅配ボックス・郵便受けを確認してください。見つからない場合は「届かない」と送ってください。";}
 let head;
 if(+s.type===2)head="いまは**「"+stageText+"」**の工程です。";
 else head=plainOf(s).replace(/^(.+?)。/,"**$1。**");
 let lines=[];
-if(cat==="when"||cat==="late"){
-const key=etaKeyOf(s),etaT=Date.parse(s.etaAt);
-const day=key===todayKey()?"**今日中**":key?"**"+fmtDateKey(key)+"**":"";
-let when=day?day+"にお届け予定です。":"お届け予定を確認しています。";
-if(!isNaN(etaT)){const d=new Date(etaT);
-when+="置き配完了の目安は"+(key===todayKey()?"今日":fmtDateKey(key))+" "+d.getHours()+":"+String(d.getMinutes()).padStart(2,"0")+"ごろです。";}
-lines.push(when);
-const st=stageOf(s),tot=totalStagesOf(s);
-lines.push("いまは"+tot+"工程中"+st+"工程目「"+stageText+"」です。");
-const names=stageNamesOf(s);
-if(s.nextStageAt&&st<tot)lines.push("次の工程「"+names[st]+"」には"+fmtWhen(s.nextStageAt)+"ごろ入る予定です。");
-if(s.lastMileAt&&st<tot-1)lines.push("ラストワンマイル配送は"+fmtWhen(s.lastMileAt)+"ごろの予定です。");
-lines.push("時刻は目安で前後します。時間の指定はできません。");
-}
+if(cat==="important")lines.push("**重要・優先のご依頼**として担当へ記録します。お届けを早められるか確認しますが、時刻の約束はできません。");
+if(cat==="return")lines.push("**返送のご依頼**として担当へ記録します。配達前なら止められる場合があります。担当が確認して対応します。");
+if(cat==="notarrived")lines.push("届いていないのですね。まず置き配場所（玄関まわり・宅配ボックス・郵便受け・ガスメーターまわり）を確認してください。担当へも記録します。");
+if(cat==="remaining"){const etaT=Date.parse(s.etaAt);
+if(!isNaN(etaT)){const mins=Math.round((etaT-Date.now())/60000);
+lines.push(mins>0?"置き配完了の目安まで**あと約"+(mins>=60?Math.floor(mins/60)+"時間"+(mins%60?mins%60+"分":""):mins+"分")+"**です。":"まもなく置き配完了の見込みです。");}}
+if(cat==="why"){const key=etaKeyOf(s);
+lines.push(key&&key<todayKey()?"配達予定日を過ぎているため、遅れとして担当へ記録します。混雑や住所確認で工程が止まる場合があります。":"いまのところ配達予定日は過ぎていません。工程ごとに予定時刻があり、その時刻までは同じ表示が続きます。止まっているわけではありません。");}
+if(cat==="where"){const st=stageOf(s);
+lines.push(st>=9?"荷物はお届け先の地域に入っています。":st>=6?"荷物は配達センター側にあります。":"荷物は集荷側の工程にあります。");}
+if(cat==="driver")lines.push("配達員の氏名や電話番号はお伝えできません。お届けは置き配のみで、手渡しは行いません。");
+if(cat==="place")lines.push("置き配場所の希望は担当へ記録します。希望する場所をこのまま送ってください（例：宅配ボックス、玄関横）。");
+lines.push(supWhenText(s));
+lines=lines.concat(supProgressText(s,stageText));
 lines.push(head,"お荷物番号："+s.code+"（"+(TYPE_NAME[s.type]||"国内配達")+"）","現在の状況："+stageText);
 if(s.to)lines.push("お届け先："+s.to);
 if(etaDate)lines.push("配達予定日："+fmtDateKey(etaDate));
-const pred=predictedText(s);if(pred)lines.push(pred);
+lines.push("時刻は目安で前後します。時間の指定はできません。置き配のみで、手渡しは行いません。");
 return lines.join("\n");
 }
 async function supRecord(cat,code,detail,email){
@@ -765,7 +794,7 @@ supTyping(true);
 const s=await supLookup(code);
 supTyping(false);
 if(!s){
-supAdd("お荷物番号 "+code+" は見つかりませんでした。コードをもう一度確認して送ってください。");
+supAdd("お荷物番号 "+code+" は見つかりませんでした。\nコードはNK・NB・DR・CNのあとに数字8桁です（例：NK12345678）。発送完了メールや注文画面の番号をそのまま送ってください。");
 supState.awaiting="code";return;
 }
 const done=isDone(s),special=specialOf(s),etaDate=etaKeyOf(s);
@@ -774,7 +803,7 @@ if(cat==="late"||cat==="notarrived"){
 supAdd(overdue?"申し訳ありません。配達予定日を過ぎています。優先して確認するよう担当へ記録します。":"配達予定日はまだ過ぎていません。具体的な見込みをお伝えします。");
 }
 supAdd(supAnswer(s,cat));
-const needRecord=["late","notarrived","important","return"].includes(cat)&&!done;
+const needRecord=["late","notarrived","important","return","place"].includes(cat)&&!done;
 if(needRecord){
 const ok=await supRecord(cat,code,detail,"");
 supAdd(ok?"ご依頼を受け付け、担当へ記録しました。":"ご依頼の記録に失敗しました。もう一度送ってみてください。");
@@ -805,13 +834,17 @@ supAdd(ok?(supState.cat==="address"?"住所訂正のご依頼を受け付け、�
 supChips(["配達状況を確認","解決しました"]);
 return;
 }
-const cat=supDetectCat(text);supState.cat=cat;
+let cat=supDetectCat(text);
+if(cat==="status"&&/じゃあ|それで|で\?|は\?|明日|今日/.test(text)&&supState.lastCat)cat=supState.lastCat;
+supState.cat=cat;supState.lastCat=cat;
+if(cat==="thanks"){supAdd("どういたしまして。また気になったら声をかけてください。");supChips(["配達状況を確認","解決しました"]);return;}
+if(cat==="contact"){supAdd("このチャットでそのまま相談できます。追跡コードを送ってもらえれば、状況・お届け目安・遅れ・住所訂正・再配達までここで受け付けます。\n担当への依頼は記録され、受付時間内に確認します。");supChips(["配達状況を確認","いつ届く？"]);return;}
 if(cat==="fee"){
-supAdd("料金は**神奈川県内200円／県外350円**です。メール便は20円引きで、配達は少し遅くなります（国内のみ）。");
+supAdd("料金は**神奈川県内200円／県外350円**です。\nメール便は20円引き（神奈川180円／県外330円）で、配達は少し遅くなります（国内のみ）。\nお届けは置き配のみで、時間指定はできません。");
 supChips(["配達状況を確認","発送方法を教えて"]);return;
 }
 if(cat==="howto"){
-supAdd("発送は**営業所発送のみ**で、個人発送は受け付けていません。業者・EC発送とデリバリーナウの配送が対象です。");
+supAdd("発送は**営業所発送のみ**で、個人発送は受け付けていません。\n対象は業者・EC発送とデリバリーナウの配送です。業者の方は業者コードが必要です。\n料金は神奈川県内200円／県外350円、発送受付から10〜48時間でお届け予定です。置き配のみです。");
 supChips(["料金を教えて","配達状況を確認"]);return;
 }
 if(!supState.code){
